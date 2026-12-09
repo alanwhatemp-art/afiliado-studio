@@ -1,58 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827"><title>Afiliado Studio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101022">
+<title>Afiliado Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#293650;--txt:#f4f7fb;--muted:#9eabc1;--purple:#8b5cf6;--pink:#ec4899}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#25204c 0,transparent 35%),var(--bg);color:var(--txt);font:15px/1.55 system-ui,Arial,sans-serif}.app{max-width:850px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;font-size:23px}.brand h1{font-size:22px;margin:0}.brand p,.muted,.hint{color:var(--muted);font-size:12px;margin:0}.pill{margin-left:auto;border:1px solid #315b57;background:#102b2b;color:#8de6c4;padding:7px 12px;border-radius:99px;font-size:12px}.hero,.panel,.result{border:1px solid var(--line);border-radius:19px;background:var(--panel)}.hero{padding:25px;background:linear-gradient(115deg,#1c2440,#16182d);margin-bottom:18px}.eyebrow{color:#c4b5fd;text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:800}.hero h2{font-size:clamp(25px,4vw,35px);line-height:1.15;margin:8px 0}.hero p{color:#b7c2d6;margin:0}.panel{padding:21px}.panel h3{margin:0 0 4px;font-size:17px}.sub{color:var(--muted);font-size:12px;margin:0 0 16px}.field{margin:0 0 16px}.field label,.label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #34425d;background:#0c1425;color:var(--txt);padding:12px;border-radius:10px;font:inherit}.field textarea{min-height:145px;resize:vertical}.btn{border:1px solid #3a4864;color:#e5eaf4;background:#17243b;border-radius:10px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer}.primary{border:0;color:white;background:linear-gradient(100deg,#7651e8,#c13d9c)}.wide{width:100%;padding:14px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid #3a4864;color:#d5deed;background:#111b2e;border-radius:99px;padding:8px 11px;font-size:12px;cursor:pointer}.chip.active{background:#34265e;border-color:#9b79f7}.extra{background:#0e1729;border:1px solid #2c3a55;border-radius:12px;padding:14px;margin:12px 0 18px}.notice{font-size:11px;color:#9fb0c9;margin-top:12px}.result{margin-top:18px;overflow:hidden}.result h4{margin:0;padding:13px 16px;background:#17223a}.result pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;margin:0;color:#d7e0ef;font:12px/1.65 ui-monospace,Consolas,monospace;max-height:520px;overflow:auto}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e7fff5;color:#073b2d;padding:10px 16px;border-radius:99px;font-size:12px;font-weight:800;opacity:0;pointer-events:none}.toast.show{opacity:1}.footer{text-align:center;color:#72819a;font-size:11px;margin-top:25px}@media(max-width:600px){.app{padding:18px 13px 40px}.panel{padding:17px}.pill{display:none}}
-</style></head>
-<body><main class="app">
-<header class="top"><div class="logo">✦</div><div class="brand"><h1>Afiliado Studio</h1><p>Campanhas simples e criativas para seus produtos.</p></div><span class="pill">● Sem API paga</span></header>
-<section class="hero"><div class="eyebrow">Seu estúdio de conteúdo</div><h2>Uma foto. Dois vídeos. Uma campanha.</h2><p>Identifique o produto, escolha o estilo e receba no ChatGPT dois prompts conectados, uma frase de impacto, hashtags e descrição — tudo pronto para usar.</p></section>
+:root{color-scheme:dark;--bg:#0b0b18;--panel:#151528;--panel2:#1c1b35;--line:#302e50;--text:#f7f5ff;--muted:#aaa6c4;--purple:#8b5cf6;--pink:#db4caa;--green:#77e0b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#30205b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:850px;margin:auto;padding:25px 17px 55px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#7953e8,#d448a7);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 30px #8b5cf633}.brand h1{font-size:21px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.topRight{margin-left:auto;display:flex;align-items:center;gap:9px}.status{font-size:11px;color:var(--green);border:1px solid #285544;background:#11251f;padding:6px 10px;border-radius:30px}.hero,.panel,.result{border:1px solid var(--line);border-radius:19px;background:var(--panel)}.hero{padding:25px;background:linear-gradient(115deg,#211d40,#17172b);margin-bottom:17px}.eyebrow{color:#c8b8ff;text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:800}.hero h2{font-size:clamp(26px,5vw,36px);line-height:1.12;margin:8px 0}.hero p{color:#c1bdd6;margin:0}.panel{padding:21px}.panel h3{font-size:17px;margin:0 0 3px}.sub{color:var(--muted);font-size:12px;margin:0 0 17px}.field{margin:0 0 16px}.field label,.field .label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #3b395d;background:#101023;color:var(--text);padding:12px;border-radius:11px;font:inherit;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#9b7af7}.field textarea{min-height:88px;resize:vertical}.upload{border:1px dashed #70639e;background:#111126;border-radius:15px;padding:17px;text-align:center;cursor:pointer}.upload strong{display:block}.upload small{color:var(--muted)}.upload input{display:none}.preview{display:none;max-width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:14px auto 0}.btn{border:1px solid #454264;color:#f1efff;background:#24223f;border-radius:11px;padding:10px 14px;font-size:13px;font-weight:750;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.primary{border:0;background:linear-gradient(100deg,#7652e8,#c545a5);color:white}.wide{width:100%;padding:14px;font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid #464264;color:#ddd9f0;background:#17172c;border-radius:30px;padding:8px 12px;font-size:12px;cursor:pointer}.chip.active{background:#37295f;border-color:#a48afa;color:white}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.result{overflow:hidden}.resultHead{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#201e3c;padding:12px 13px}.resultHead strong{font-size:13px}.resultBody{padding:13px}.resultText{white-space:pre-wrap;overflow-wrap:anywhere;color:#e4e0f4;font-size:13px;min-height:40px}.resultFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.counter{font-size:10px;color:var(--muted)}.notice{font-size:11px;color:#a8a4c0;margin:12px 0 0}.alert{display:none;border:1px solid #7c3d52;background:#301b2a;color:#ffd6e2;padding:11px 13px;border-radius:11px;margin:0 0 14px;font-size:12px}.success{border-color:#2e745c;background:#142a24;color:#c4ffe3}.login{max-width:440px;margin:40px auto}.login .panel{padding:24px}.login h2{margin:0 0 5px}.login p{color:var(--muted);font-size:13px}.small{font-size:11px;color:var(--muted)}.sectionGap{margin-top:22px}.loading{display:none;text-align:center;color:#d5c9ff;font-size:13px;padding:14px}.footer{text-align:center;color:#77738f;font-size:11px;margin-top:22px}@media(max-width:650px){.wrap{padding:17px 12px 40px}.panel{padding:16px}.grid{grid-template-columns:1fr}.topRight .status{display:none}.hero{padding:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">✦</div><div class="brand"><h1>Afiliado Studio</h1><p>Uma foto. Uma campanha completa.</p></div><div class="topRight"><span class="status" id="userStatus">● Ambiente seguro</span><button class="btn" id="logout" hidden>Sair</button></div></header>
+<section class="hero"><div class="eyebrow">Seu estúdio de conteúdo</div><h2>Transforme a foto em uma campanha.</h2><p>Envie a foto do produto e receba dois prompts de vídeo, frase, título, descrição e hashtags — cada conteúdo separado e pronto para copiar.</p></section>
+<section class="login" id="loginPanel" hidden><div class="panel"><h2>Entrar no Afiliado Studio</h2><p>Use o acesso cadastrado para este aplicativo.</p><div class="alert" id="loginError"></div><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="Seu e-mail"></div><div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha"></div><button class="btn primary wide" id="loginButton">Entrar</button><p class="small">O acesso é privado. A conta deve ser cadastrada pelo administrador do projeto.</p></div></section>
+<main id="studio" hidden>
 <section class="panel">
-<h3>01. Identifique o produto</h3><p class="sub">Copie o pedido, abra o ChatGPT, anexe a foto original e envie.</p>
-<div class="extra"><strong>Análise do produto + imagem de referência</strong><p class="hint">O ChatGPT deve devolver um resumo objetivo e gerar uma única imagem de referência para acompanhar os prompts na IA de vídeo. A foto original continua sendo a referência principal.</p><div class="actions"><button class="btn" id="copyAnalysis">▣ Copiar pedido de análise</button><button class="btn primary" id="openChat1">↗ Abrir ChatGPT</button></div></div>
-<div class="field"><label for="summary">Resumo do produto *</label><textarea id="summary" placeholder="Cole aqui o resumo que o ChatGPT fez: nome, aparência e características que podem ser confirmadas."></textarea></div>
-<div class="field"><label for="link">Link de afiliado Shopee (opcional)</label><input id="link" placeholder="Cole seu link de afiliado"></div>
-<h3 style="margin-top:22px">02. Escolha a direção criativa</h3><p class="sub">Escolha um estilo principal para orientar os dois vídeos.</p>
+<h3>01. Foto do produto</h3><p class="sub">Use uma foto nítida, mostrando o produto inteiro sempre que possível.</p>
+<label class="upload" for="photo"><strong>＋ Escolher foto do produto</strong><small>JPG, PNG ou WebP · a imagem será ajustada para envio</small><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" class="preview" alt="Prévia do produto"></label>
+<div class="field sectionGap"><label for="notes">Informações adicionais (opcional)</label><textarea id="notes" maxlength="1200" placeholder="Ex.: nome do produto, detalhes conhecidos ou algo que queira destacar. Não precisa preencher se a foto já mostrar bem o produto."></textarea></div>
+<h3 class="sectionGap">02. Direção criativa</h3><p class="sub">Escolha como a campanha deve se comunicar.</p>
 <div class="field"><span class="label">Estilo</span><div class="chips" id="styles"></div></div>
-<div class="field"><label for="duration">Duração de cada vídeo</label><select id="duration"><option>8 segundos</option><option>10 segundos</option><option>15 segundos</option><option>20 segundos</option><option>30 segundos</option><option>Automático</option></select></div>
-<div class="field"><label for="audience">Público ou contexto (opcional)</label><input id="audience" placeholder="Ex.: uso diário, presente, rotina, decoração"></div>
-<div class="field"><label for="notes">Observação (opcional)</label><input id="notes" placeholder="Algum detalhe que deseja destacar?"></div>
-<button class="btn primary wide" id="make">✦ Criar pedido da campanha</button>
-<p class="notice">O Studio prepara o pedido. O ChatGPT cria os textos e os prompts finais; não é necessário contratar uma API.</p>
-<div id="result" hidden><article class="result"><h4>03. Seu pedido completo para o ChatGPT</h4><pre id="campaignPrompt"></pre><div class="actions" style="padding:0 15px 15px"><button class="btn primary" id="copyCampaign">▣ Copiar pedido completo</button><button class="btn" id="openChat2">↗ Abrir ChatGPT</button></div></article></div>
+<div class="grid">
+<div class="field"><label for="duration">Duração dos vídeos</label><select id="duration"><option>8 segundos</option><option selected>10 segundos</option><option>15 segundos</option><option>20 segundos</option><option>30 segundos</option></select></div>
+<div class="field"><label for="audience">Público ou contexto (opcional)</label><input id="audience" maxlength="150" placeholder="Ex.: rotina, presente, decoração"></div>
+</div>
+<div class="alert" id="appError"></div>
+<button class="btn primary wide" id="generate">✦ Gerar minha campanha</button>
+<div class="loading" id="loading">Analisando a foto e criando seus conteúdos…</div>
+<p class="notice">A foto será enviada à IA para análise. Cada geração usa a API de IA e tem limite inicial de 8 campanhas por dia por conta.</p>
 </section>
-<div class="footer">Afiliado Studio · Projeto independente.</div></main><div class="toast" id="toast">Copiado!</div>
-<script>
-const $=id=>document.getElementById(id);
-const analysisPrompt="Analise a foto anexada e responda de forma curta e objetiva, sem inventar informações:\\nPRODUTO: nome ou identificação mais provável.\\nAPARÊNCIA: cores, formato, estilo e detalhes visíveis.\\nCARACTERÍSTICAS CONFIRMADAS: somente o que a foto permite observar.\\nPOSSÍVEL USO: apenas se for claro.\\nNÃO É POSSÍVEL CONFIRMAR: materiais, medidas, qualidade, marca ou funções que a foto não comprova.\\n\\nAlém do resumo, gere UMA ÚNICA imagem de referência do produto para acompanhar a geração dos vídeos. Use a foto anexada como referência principal e preserve o produto original: modelo, formato, proporções, cores, recortes, costuras, textura aparente e acabamento. Não invente nem altere detalhes. Fundo simples e limpo, produto inteiro e nítido, composição vertical 9:16, sem texto, logotipo, marca-d'água, colagem ou opções extras. A imagem é apenas referência visual, não um anúncio.";
-const styles=["Criativo","Persuasivo","Elegante","Premium","Divertido","Direto","Emocional","Demonstração"];
-let selectedStyle="Persuasivo",campaign="";
-function renderStyles(){$("styles").innerHTML=styles.map(s=>'<button type="button" class="chip '+(s===selectedStyle?'active':'')+'" data-style="'+s+'">'+s+'</button>').join("")}
+<section id="resultsSection" class="sectionGap" hidden><div style="margin:0 0 12px"><h3>03. Sua campanha está pronta</h3><p class="sub">Copie cada conteúdo individualmente e use onde quiser.</p></div>
+<div class="grid" id="results"></div></section>
+</main>
+<div class="footer">Afiliado Studio · Projeto independente</div>
+</div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
+const SUPABASE_URL = "https://iozycgknilxvpxpxtdzz.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlvenljZ2tuaWx4dnB4cHh0ZHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzczOTAsImV4cCI6MjExMjQxMzM5MH0._j7yT3_LsqAOIlYHgI691WOhcutMLN5wjFyAUlP-RaI";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const styleOptions = ["Persuasivo","Criativo","Elegante","Premium","Divertido","Direto","Demonstração"];
+let selectedStyle = "Persuasivo", selectedFile = null, session = null;
+const labels = [
+  ["video1","Prompt para vídeo 1"],
+  ["video2","Prompt para vídeo 2"],
+  ["phrase","Frase para o vídeo"],
+  ["title","Título melhorado"],
+  ["description","Descrição do produto"],
+  ["hashtags","Hashtags"]
+];
+function show(el, yes=true){ $(el).hidden = !yes; }
+function alertBox(id,msg,success=false){ const el=$(id);el.textContent=msg;el.className="alert"+(success?" success":"");el.style.display="block"; }
+function hideAlert(id){$(id).style.display="none";}
+function renderStyles(){ $("styles").innerHTML=styleOptions.map(s=>'<button type="button" class="chip '+(s===selectedStyle?'active':'')+'" data-style="'+s+'">'+s+'</button>').join(""); }
 renderStyles();
-$("styles").addEventListener("click",e=>{const b=e.target.closest("[data-style]");if(!b)return;selectedStyle=b.dataset.style;renderStyles()});
-function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
-async function copy(text){try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}toast("Copiado!")}
-$("copyAnalysis").addEventListener("click",()=>copy(analysisPrompt));
-$("openChat1").addEventListener("click",()=>window.open("https://chatgpt.com/","_blank","noopener"));
-$("make").addEventListener("click",()=>{
-const summary=$("summary").value.trim();if(!summary){toast("Cole o resumo do produto primeiro.");$("summary").focus();return}
-const duration=$("duration").value,link=$("link").value.trim()||"Não informado",audience=$("audience").value.trim()||"Defina com base no produto",notes=$("notes").value.trim()||"Nenhuma";
-campaign="Atue como diretor de criação publicitária e estrategista de marketing de afiliados. Desenvolva uma campanha curta para vídeo de produto, com ideias específicas e materiais PRONTOS PARA USAR. Não me entregue instruções para criar esses materiais: entregue os materiais finais solicitados.\\n\\n"+
-"PRODUTO — INFORMAÇÕES CONFIRMADAS:\\n"+summary+"\\n\\n"+
-"CONFIGURAÇÕES:\\nEstilo escolhido: "+selectedStyle+"\\nDuração de cada vídeo: "+duration+"\\nPúblico/contexto: "+audience+"\\nObservações: "+notes+"\\nLink de afiliado: "+link+"\\n\\n"+
-"ENTREGUE EXATAMENTE ESTES 5 ITENS, SEM ACRESCENTAR LISTAS DESNECESSÁRIAS:\\n\\n"+
-"1. PROMPT DE VÍDEO 1 — APRESENTAÇÃO: escreva um prompt completo, pronto para colar em uma IA de vídeo. Faça uma apresentação visual atraente e original, valorizando o produto real. Descreva cenas, enquadramentos, movimentos de câmera, iluminação, ritmo e transições. Se incluir narração, escreva a narração completa. Respeite a duração escolhida.\\n\\n"+
-"2. PROMPT DE VÍDEO 2 — CONTINUAÇÃO COMERCIAL: escreva outro prompt completo, também pronto para colar. Deve ser diferente do primeiro, mas parecer parte da mesma campanha. Mostre o produto de outra forma, crie curiosidade e incentive a pessoa a conferir o produto. Inclua cenas, câmera, iluminação, ritmo, narração completa se adequada e CTA. Respeite a duração escolhida.\\n\\n"+
-"3. FRASE PARA COLOCAR NO VÍDEO: escreva UMA frase curta, forte e específica para aparecer na tela e despertar vontade de clicar. Não escreva instruções; entregue a frase final.\\n\\n"+
-"4. HASHTAGS: entregue de 5 a 8 hashtags relevantes para o produto, categoria e público. Escreva as hashtags prontas, sem explicar como escolher.\\n\\n"+
-"5. DESCRIÇÃO DO PRODUTO: escreva uma descrição curta, natural e persuasiva para acompanhar a publicação, destacando apenas características confirmadas e convidando a conferir o produto. Se houver link informado, inclua-o ao final: "+link+".\\n\\n"+
-"REGRAS OBRIGATÓRIAS: a foto original anexada é a referência principal. Preserve o produto exatamente como aparece, sem trocar cores, formato, proporções, detalhes ou componentes. Não invente material, qualidade, medidas, benefícios, preço, desconto, avaliações, estoque ou promessas. Não transforme o produto em outro. Não mostre versões que não estejam na foto. Faça os dois vídeos visualmente realizáveis, em formato vertical 9:16 e em português brasileiro. Não use frases genéricas: as ideias devem nascer dos detalhes específicos deste produto. Não repita o mesmo conceito nos dois vídeos. Se houver imagem de referência gerada na etapa anterior, use-a como apoio, mas priorize a foto original.\\n\\n"+
-"FORMATO DA RESPOSTA: apresente somente os cinco itens numerados acima, com o conteúdo final completo de cada um. Não inclua novos prompts de hashtags, CTAs, legendas ou narrações separados. Não diga 'crie', 'gere' ou 'faça' no lugar de entregar o resultado.";
-$("campaignPrompt").textContent=campaign;$("result").hidden=false;$("result").scrollIntoView({behavior:"smooth",block:"start"});
+$("styles").addEventListener("click",e=>{const b=e.target.closest("[data-style]");if(!b)return;selectedStyle=b.dataset.style;renderStyles();});
+async function setSession(next){session=next;const logged=!!next;show("loginPanel",!logged);show("studio",logged);show("logout",logged);$("userStatus").textContent=logged?"● Conectado":"● Ambiente seguro";}
+supabase.auth.onAuthStateChange((_event,nextSession)=>{setSession(nextSession);});
+const {data:{session:initialSession}}=await supabase.auth.getSession();await setSession(initialSession);
+$("loginButton").addEventListener("click",async()=>{
+  hideAlert("loginError");const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password){alertBox("loginError","Informe e-mail e senha.");return;}
+  $("loginButton").disabled=true;$("loginButton").textContent="Entrando…";
+  const {error}=await supabase.auth.signInWithPassword({email,password});
+  $("loginButton").disabled=false;$("loginButton").textContent="Entrar";
+  if(error)alertBox("loginError","Não foi possível entrar. Confira os dados ou peça ao administrador para verificar seu acesso.");
 });
-$("copyCampaign").addEventListener("click",()=>copy(campaign));
-$("openChat2").addEventListener("click",()=>window.open("https://chatgpt.com/","_blank","noopener"));
-</script></body></html>
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginButton").click();});
+$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();$("resultsSection").hidden=true;});
+$("photo").addEventListener("change",e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alertBox("appError","Escolha uma imagem JPG, PNG ou WebP.");return;}
+  selectedFile=file;$("preview").src=URL.createObjectURL(file);$("preview").style.display="block";hideAlert("appError");
+  const up=document.querySelector(".upload strong");up.textContent="✓ "+file.name;
+});
+function imageToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const scale=Math.min(1,1600/Math.max(img.width,img.height));
+      const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+      const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg",0.84));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Não foi possível abrir essa imagem."));};img.src=url;
+  });
+}
+async function copyText(text,button){try{await navigator.clipboard.writeText(text);const old=button.textContent;button.textContent="✓ Copiado";setTimeout(()=>button.textContent=old,1400);}catch{alertBox("appError","Não foi possível copiar automaticamente neste navegador.");}}
+function renderResults(c){
+  $("results").innerHTML="";
+  for(const [key,label] of labels){
+    const card=document.createElement("article");card.className="result";
+    const head=document.createElement("div");head.className="resultHead";
+    const title=document.createElement("strong");title.textContent=label;head.append(title);
+    const body=document.createElement("div");body.className="resultBody";
+    const text=document.createElement("div");text.className="resultText";text.textContent=c[key]||"";
+    const foot=document.createElement("div");foot.className="resultFoot";
+    if(key==="video1"||key==="video2"){const count=document.createElement("span");count.className="counter";count.textContent=(c[key]||"").length+"/900 caracteres";foot.append(count);}else{const count=document.createElement("span");count.className="counter";count.textContent="Pronto para usar";foot.append(count);}
+    const btn=document.createElement("button");btn.className="btn";btn.textContent="▣ Copiar";btn.addEventListener("click",()=>copyText(c[key]||"",btn));foot.append(btn);
+    body.append(text,foot);card.append(head,body);$("results").append(card);
+  }
+  show("resultsSection");$("resultsSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("generate").addEventListener("click",async()=>{
+  hideAlert("appError");
+  if(!session){alertBox("appError","Entre novamente para continuar.");return;}
+  if(!selectedFile){alertBox("appError","Escolha uma foto do produto primeiro.");return;}
+  $("generate").disabled=true;$("generate").textContent="Gerando…";show("loading");
+  try{
+    const imageDataUrl=await imageToDataUrl(selectedFile);
+    const {data:{session:current}}=await supabase.auth.getSession();
+    if(!current)throw new Error("Sua sessão expirou. Entre novamente.");
+    const response=await fetch(SUPABASE_URL+"/functions/v1/gerar-campanha",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+current.access_token},
+      body:JSON.stringify({imageDataUrl,productNotes:$("notes").value,style:selectedStyle,duration:$("duration").value,audience:$("audience").value})
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Não foi possível gerar a campanha.");
+    renderResults(result.campaign);
+  }catch(error){alertBox("appError",error.message||"Ocorreu um erro ao gerar a campanha.");}
+  finally{$("generate").disabled=false;$("generate").textContent="✦ Gerar minha campanha";show("loading",false);}
+});
+</script>
+</body></html>
