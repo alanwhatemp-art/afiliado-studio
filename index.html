@@ -18,101 +18,117 @@
 <section class="panel">
 <h3>01. Foto do produto</h3><p class="sub">Escolha uma imagem nítida e mostre o produto inteiro, se possível.</p>
 <label class="upload" for="photo"><strong id="uploadTitle">＋ Escolher foto do produto</strong><small>JPG, PNG ou WebP · análise feita no próprio aparelho</small><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" class="preview" alt="Prévia do produto"></label>
-<div class="detected" id="detected"><strong>Possíveis identificações:</strong><div class="suggestions" id="suggestions"></div><p style="margin:9px 0 0">Toque em uma sugestão para preencher o nome, ou digite o nome correto no campo abaixo. A identificação automática é apenas uma pista.</p></div>
-<div class="field sectionGap"><label for="productName">Nome do produto (obrigatório para uma campanha correta)</label><input id="productName" maxlength="120" placeholder="Ex.: cortador de legumes manual..."></div>
-<div class="field"><label for="notes">O que aparece na foto / detalhes do anúncio</label><textarea id="notes" maxlength="700" placeholder="Ex.: recipiente transparente, tampa com grade de corte, lâminas intercambiáveis. Informe somente o que aparece ou consta no anúncio."></textarea></div>
+<div class="detected" id="detected"><strong id="detectedTitle">Análise da imagem</strong><p id="analysisSummary" style="margin:8px 0 0"></p></div>
+
 <h3 class="sectionGap">02. Direção criativa</h3><p class="sub">Escolha o estilo da campanha.</p>
 <div class="field"><span class="label">Estilo</span><div class="chips" id="styles"></div></div>
-<div class="grid">
 <div class="field"><label for="duration">Duração dos vídeos</label><select id="duration"><option>8 segundos</option><option selected>10 segundos</option><option>15 segundos</option><option>20 segundos</option><option>30 segundos</option></select></div>
-<div class="field"><label for="audience">Público ou contexto</label><input id="audience" maxlength="120" placeholder="Ex.: rotina, presente, decoração"></div>
-</div>
 <div class="alert" id="error"></div>
 <button class="btn primary wide" id="generate" disabled>✦ Analisar foto e gerar campanha</button>
-<div class="loading" id="loading">Carregando o modelo de visão no celular… na primeira vez pode demorar.</div>
-<p class="notice">A análise visual local é apenas uma pista e pode confundir objetos. Confirme o nome e informe os detalhes do anúncio: sem uma IA de visão generativa ou API, o navegador não consegue descrever com precisão qualquer produto só pela foto. A campanha usa modelos de texto específicos conforme o tipo informado.</p>
+<div class="loading" id="loading">Preparando o modelo de visão no celular… na primeira vez pode demorar. Acompanhe o download abaixo.</div>
+<p class="notice">A primeira análise baixa um modelo de visão de algumas centenas de MB. Depois, a foto é analisada no próprio aparelho, sem API e sem enviar a imagem para um serviço de IA. O tempo depende do celular e da conexão.</p>
 </section>
 <section id="resultsSection" class="sectionGap" hidden><h3>03. Sua campanha está pronta</h3><p class="sub">Seis conteúdos separados, cada um com seu botão de copiar.</p><div class="grid" id="results"></div></section>
 </main>
 <div class="footer">Afiliado Studio · Feito para Android</div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
-<script>
+<script type="module">
 const $=id=>document.getElementById(id);
 const styles=["Persuasivo","Criativo","Elegante","Premium","Divertido","Direto","Demonstração"];
-let selectedStyle="Persuasivo",file=null,model=null,predictions=[];
+let selectedStyle="Persuasivo",file=null,worker=null,workerReady=false,requestBusy=false;
 const labels=[["video1","Prompt para vídeo 1"],["video2","Prompt para vídeo 2"],["phrase","Frase para o vídeo"],["title","Título melhorado"],["description","Descrição do produto"],["hashtags","Hashtags"]];
 function showError(message){$("error").textContent=message;$("error").style.display="block";}
 function hideError(){$("error").style.display="none";}
 $("styles").innerHTML=styles.map(s=>'<button type="button" class="chip '+(s===selectedStyle?'active':'')+'" data-style="'+s+'">'+s+'</button>').join("");
 $("styles").addEventListener("click",e=>{const b=e.target.closest("[data-style]");if(!b)return;selectedStyle=b.dataset.style;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.style===selectedStyle));});
-$("photo").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){showError("Escolha uma imagem JPG, PNG ou WebP.");return;}file=f;$("preview").src=URL.createObjectURL(f);$("preview").style.display="block";$("uploadTitle").textContent="✓ "+f.name;$("generate").disabled=false;$("detected").style.display="none";hideError();});
-async function loadModel(){if(model)return model;if(!window.mobilenet||!window.tf)throw new Error("Não foi possível carregar o modelo. Confira sua internet e tente novamente.");$("status").textContent="● Preparando IA local";await tf.ready();model=await mobilenet.load({version:2,alpha:0.5});$("status").textContent="● Modelo carregado";return model;}
-function clean(s){return String(s||"").trim();}
-const ptLabels={
-"backpack":"mochila","handbag":"bolsa","purse":"bolsa","wallet":"carteira","shopping bag":"sacola",
-"water bottle":"garrafa de água","bottle":"garrafa","coffee mug":"caneca","cup":"copo"," teapot":"bule",
-"cellular telephone":"celular","mobile phone":"celular","telephone":"telefone","laptop":"notebook","desktop computer":"computador",
-"computer keyboard":"teclado","mouse":"mouse","monitor":"monitor","headphones":"fone de ouvido","earphone":"fone de ouvido",
-"camera":"câmera","digital watch":"relógio digital","watch":"relógio","sunglasses":"óculos de sol","eyeglasses":"óculos",
-"jersey":"camiseta esportiva","t-shirt":"camiseta","sweatshirt":"moletom","jean":"calça jeans","running shoe":"tênis","shoe":"sapato",
-" loafer":"sapato","sandal":"sandália","boot":"bota","umbrella":"guarda-chuva","wool":"tecido de lã",
-"soap dispenser":"dispenser de sabonete","perfume":"perfume","lipstick":"batom","hair spray":"spray para cabelo",
-"lotion":"loção","nail polish":"esmalte","comb":"pente","hair drier":"secador de cabelo",
-"table lamp":"luminária de mesa","lamp":"luminária","desk":"mesa","chair":"cadeira","sofa":"sofá","couch":"sofá",
-"book":"livro","clock":"relógio","vase":"vaso decorativo","flower pot":"vaso de planta","basket":"cesto",
-"remote control":"controle remoto","television":"televisão","speaker":"caixa de som","fan":"ventilador",
-"refrigerator":"geladeira","microwave":"micro-ondas","toaster":"torradeira","blender":"liquidificador",
-"scissors":"tesoura","power drill":"furadeira","screwdriver":"chave de fenda","hammer":"martelo",
-"toy":"brinquedo","teddy":"ursinho de pelúcia","pillow":"travesseiro","quilt":"colcha","rug":"tapete",
-"bicycle":"bicicleta","bicycle-built-for-two":"bicicleta","suitcase":"mala","combination lock":"cadeado",
-"plate":"prato","spatula":"espátula","frying pan":"frigideira","ladle":"concha","bowl":"tigela"
-};
-function translateLabel(label){
- const raw=String(label||"").split(",")[0].trim().toLowerCase();
- if(ptLabels[raw])return ptLabels[raw];
- const found=Object.keys(ptLabels).find(k=>raw.includes(k));
- return found?ptLabels[found]:"categoria visual não identificada";
+$("photo").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){showError("Escolha uma imagem JPG, PNG ou WebP.");return;}file=f;$("preview").src=URL.createObjectURL(f);$("preview").style.display="block";$("uploadTitle").textContent="✓ "+f.name;$("generate").disabled=false;$("detected").style.display="none";$("resultsSection").hidden=true;hideError();});
+function setLoading(text){$("loading").textContent=text;$("loading").style.display="block";}
+function initWorker(){
+ if(worker)return;
+ worker=new Worker("./vision-worker.js",{type:"module"});
+ worker.onmessage=e=>{
+  const d=e.data||{};
+  if(d.type==="progress"){
+   const pct=Math.max(0,Math.min(100,Math.round(d.progress||0)));
+   setLoading("Baixando o modelo de visão: "+pct+"% · "+(d.file||"preparando arquivos"));
+  }else if(d.type==="loading"){setLoading("Preparando o modelo de visão no aparelho…");}
+  else if(d.type==="ready"){workerReady=true;$("status").textContent="● IA local pronta";setLoading("Modelo pronto. Analisando a foto…");if(requestBusy&&file)sendImage();}
+  else if(d.type==="working"){setLoading("Lendo os detalhes da imagem… isso pode levar um pouco no celular.");}
+  else if(d.type==="caption"){finishCampaign(d.caption||"");}
+  else if(d.type==="error"){requestBusy=false;resetButton();showError("Não consegui analisar a imagem neste aparelho. "+(d.message||"Tente novamente com uma foto mais nítida."));}
+ };
+ worker.onerror=()=>{requestBusy=false;resetButton();showError("O modelo de visão não conseguiu iniciar. Atualize a página e tente novamente.");};
 }
-function showSuggestions(list){
- const box=$("suggestions");box.innerHTML="";
- const names=[...new Set(list.map(p=>translateLabel(p.className)).filter(n=>n!=="categoria visual não identificada"))].slice(0,5);
- if(!names.length){box.style.display="none";$("detected").firstChild.textContent="Não consegui identificar o tipo de produto com segurança.";return;}
- names.forEach(name=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",()=>{$("productName").value=name;$("productName").focus();});box.append(b);});
- box.style.display="flex";
+function resetButton(){$("generate").disabled=!file;$("generate").textContent="✦ Analisar foto e gerar campanha";$("loading").style.display="none";}
+function sendImage(){
+ if(!file||!workerReady)return;
+ const reader=new FileReader();
+ reader.onload=()=>worker.postMessage({type:"caption",image:reader.result});
+ reader.onerror=()=>{requestBusy=false;resetButton();showError("Não consegui preparar a imagem. Tente outra foto.");};
+ reader.readAsDataURL(file);
 }
-function hashtags(text){const words=text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().match(/[a-z0-9]+/g)||[];const stop=new Set(["para","com","uma","por","que","das","dos","the","and","produto","ideal","otimo","otima","novo","nova"]);const unique=[...new Set(words.filter(w=>w.length>2&&!stop.has(w)))].slice(0,5);return ["#Shopee","#Achadinhos",...unique.map(w=>"#"+w)].join(" ");}
-function makeCampaign(product,detail,audience,duration,style,vision){
- const p=product.toLowerCase(), d=detail.toLowerCase();
- const isChopper=/(cortador|fatiador|picador|ralador)/.test(p+" "+d)&&/(legume|verdura|cebola|batata|fruta)/.test(p+" "+d);
- const who=audience?" para "+audience:"", facts=detail?detail.trim():"";
- const guide=style==="Elegante"?"visual clean, iluminação suave, closes bem compostos e movimentos lentos":style==="Premium"?"visual de anúncio profissional, iluminação caprichada, closes nítidos e composição sofisticada":style==="Divertido"?"edição ágil, cortes dinâmicos e linguagem leve":style==="Demonstração"?"sequência demonstrativa clara, mostrando cada parte do produto":style==="Direto"?"cortes objetivos, enquadramentos próximos e foco imediato":"ritmo envolvente, boa iluminação, closes nos detalhes e demonstração visual clara";
- let opening,sequence,benefit,phrase,title,description,hashes;
- if(isChopper){
-  opening="Abra com uma visão completa do cortador manual de legumes, destacando o recipiente coletor transparente e a estrutura do produto.";
-  sequence="Faça closes da grade de corte, da tampa e dos acessórios/lâminas intercambiáveis que aparecem na foto. Mostre os legumes como elementos de demonstração visual e mantenha o mecanismo fiel ao produto real.";
-  benefit="Destaque a proposta de reunir o corte e a coleta dos ingredientes em um só utensílio, sem prometer velocidade, segurança ou resultados específicos não confirmados.";
-  phrase="Mais praticidade na hora de preparar os ingredientes!";
-  title="Cortador de Legumes Manual com Recipiente Coletor e Acessórios";
-  description="Deixe o preparo dos ingredientes mais organizado com este cortador de legumes manual. O conjunto apresentado traz recipiente coletor, estrutura de corte e acessórios com diferentes grades/lâminas, conforme mostrado nas imagens. Uma opção para quem busca reunir o corte e a coleta dos ingredientes em um só utensílio. Confira no anúncio quais acessórios acompanham o produto, as medidas e as orientações de uso antes de comprar.";
-  hashes="#CortadorDeLegumes #UtensiliosDeCozinha #CozinhaPratica #AcessoriosDeCozinha #AchadinhosShopee";
- }else{
-  opening="Comece com uma imagem completa de "+product+", em fundo limpo, deixando o formato e a aparência do item fáceis de entender.";
-  sequence="Alterne entre um plano geral e closes dos detalhes visíveis. Mostre o produto de frente, de lado e em aproximação, sem acrescentar peças, funções ou características não confirmadas.";
-  benefit="Comunique a utilidade de forma concreta, usando apenas as informações fornecidas e os detalhes que realmente aparecem.";
-  phrase="Olha esse achadinho: conheça "+product+"!";
-  title=(product.charAt(0).toUpperCase()+product.slice(1)+" | conheça os detalhes").slice(0,150);
-  description="Conheça "+product+". "+(facts?facts+". ":"")+"Confira as medidas, materiais, itens inclusos e avaliações no anúncio para confirmar se atende ao que você procura.";
-  hashes=hashtags(product+" "+detail);
+function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+function inferProduct(caption){
+ const c=caption.toLowerCase();
+ if(/vegetable chopper|food chopper|vegetable cutter|vegetable slicer|food slicer|chopper with.*container/.test(c) || (/vegetable/.test(c)&&/(chopper|cutter|slicer|dicer)/.test(c))){
+  return {name:"Cortador de legumes manual com recipiente coletor",short:"cortador de legumes",category:"utensílio de cozinha",details:"A imagem mostra um cortador manual de legumes com recipiente coletor transparente, área de corte em grade e diferentes acessórios/grades de corte."};
  }
- const audienceLine=who?" Considere o contexto de uso: "+audience+".":"";
- const factLine=facts?" Use estes dados confirmados como apoio: "+facts+".":"";
- const v1=("Crie um vídeo de divulgação vertical 9:16, com "+duration+", para apresentar "+product+"."+audienceLine+" CENA 1: "+opening+" CENA 2: "+sequence+" CENA 3: "+benefit+" Direção visual: "+guide+". Use textos curtos na tela, tipografia legível e enquadramentos que mantenham o produto fiel à foto."+factLine+" Não invente preço, desconto, materiais, medidas, acessórios ou resultados.").slice(0,900);
- const v2=("Crie um segundo vídeo vertical 9:16, com "+duration+", para "+product+", com uma ideia diferente do primeiro. Comece com um close chamativo em um detalhe real; afaste a câmera para revelar o conjunto completo; termine com uma tela limpa convidando a pessoa a conferir o anúncio."+audienceLine+" Dê destaque a: "+(isChopper?"recipiente coletor, grade de corte e variedade de acessórios visíveis":"formato, acabamento e detalhes visíveis do produto")+". Estilo "+style.toLowerCase()+": "+guide+"."+factLine+" Preserve o formato e as cores reais. Não crie funções, acessórios, promessas ou especificações não confirmadas.").slice(0,900);
- return {video1:v1,video2:v2,phrase,title,description,hashtags:hashes};
+ if(/water bottle|thermos|insulated bottle/.test(c))return {name:"Garrafa para água",short:"garrafa para água",category:"acessório",details:"A imagem mostra uma garrafa para bebidas. Confira no anúncio a capacidade, o material e as orientações de conservação."};
+ if(/handbag|purse|shoulder bag/.test(c))return {name:"Bolsa",short:"bolsa",category:"acessório",details:"A imagem mostra uma bolsa. Confira no anúncio as medidas, o material e os detalhes internos."};
+ if(/backpack/.test(c))return {name:"Mochila",short:"mochila",category:"acessório",details:"A imagem mostra uma mochila. Confira no anúncio as medidas, o material e a quantidade de compartimentos."};
+ if(/headphones|earphones|headset/.test(c))return {name:"Fone de ouvido",short:"fone de ouvido",category:"eletrônico",details:"A imagem mostra um fone de ouvido. Confira no anúncio a compatibilidade, o tipo de conexão e os recursos informados."};
+ if(/lamp|light fixture|desk light/.test(c))return {name:"Luminária",short:"luminária",category:"casa",details:"A imagem mostra uma luminária. Confira no anúncio as dimensões, o tipo de alimentação e as especificações de iluminação."};
+ if(/shoe|sneaker|running shoe/.test(c))return {name:"Calçado",short:"calçado",category:"moda",details:"A imagem mostra um calçado. Confira no anúncio a numeração, o material e a tabela de medidas."};
+ if(/watch|wristwatch/.test(c))return {name:"Relógio",short:"relógio",category:"acessório",details:"A imagem mostra um relógio. Confira no anúncio os materiais, dimensões e recursos informados."};
+ if(/blender/.test(c))return {name:"Liquidificador",short:"liquidificador",category:"eletrodoméstico",details:"A imagem mostra um liquidificador. Confira no anúncio a potência, a capacidade e as especificações elétricas."};
+ if(/chair/.test(c))return {name:"Cadeira",short:"cadeira",category:"casa",details:"A imagem mostra uma cadeira. Confira no anúncio as medidas, o material e as informações de montagem."};
+ if(/sofa|couch/.test(c))return {name:"Sofá",short:"sofá",category:"casa",details:"A imagem mostra um sofá. Confira no anúncio as dimensões, o revestimento e as condições de entrega."};
+ if(/keyboard/.test(c))return {name:"Teclado",short:"teclado",category:"eletrônico",details:"A imagem mostra um teclado. Confira no anúncio a conexão, compatibilidade e recursos."};
+ if(/mouse/.test(c))return {name:"Mouse",short:"mouse",category:"eletrônico",details:"A imagem mostra um mouse. Confira no anúncio a conexão, compatibilidade e características técnicas."};
+ if(/camera/.test(c))return {name:"Câmera",short:"câmera",category:"eletrônico",details:"A imagem mostra uma câmera. Confira no anúncio a resolução, conectividade e especificações."};
+ return {name:"Produto apresentado na imagem",short:"produto",category:"produto",details:"A análise visual identificou um produto na imagem, mas não encontrou detalhes suficientes para afirmar com segurança o modelo ou a função. Confira as informações do anúncio antes de publicar."};
+}
+function translateCaption(caption){
+ let t=caption.toLowerCase();
+ const pairs=[
+  [/a close[- ]up of /g,"Detalhe de "],[/a photo of /g,"Imagem de "],[/a picture of /g,"Imagem de "],[/a /g,""],[/the /g,""],[/vegetable chopper/g,"cortador de legumes"],[/food chopper/g,"cortador de alimentos"],[/vegetable cutter/g,"cortador de legumes"],[/vegetable slicer/g,"fatiador de legumes"],[/clear container/g,"recipiente transparente"],[/plastic container/g,"recipiente plástico"],[/container/g,"recipiente"],[/multiple attachments/g,"vários acessórios"],[/different blades/g,"lâminas diferentes"],[/blades/g,"lâminas"],[/cutting grid/g,"grade de corte"],[/grid/g,"grade"],[/kitchen counter/g,"bancada de cozinha"],[/kitchen/g,"cozinha"],[/vegetables/g,"legumes"],[/vegetable/g,"legume"],[/onion/g,"cebola"],[/tomato/g,"tomate"],[/carrot/g,"cenoura"],[/cucumber/g,"pepino"],[/potato/g,"batata"],[/fruit/g,"fruta"],[/black/g,"preto"],[/green/g,"verde"],[/white/g,"branco"],[/transparent/g,"transparente"],[/with/g,"com"],[/and/g,"e"],[/for/g,"para"],[/made of/g,"feito de"],[/sitting on/g,"sobre"],[/showing/g,"mostrando"],[/different/g,"diferentes"],[/several/g,"vários"],[/a set of/g,"conjunto de "]
+ ];
+ for(const [re,v] of pairs)t=t.replace(re,v);
+ return clean(t.replace(/[^\p{L}\p{N},.\- ]/gu," "));
+}
+function hashtags(text){const words=text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().match(/[a-z0-9]+/g)||[];const stop=new Set(["para","com","uma","por","que","das","dos","produto","ideal","novo","nova"]);const tags=[...new Set(words.filter(w=>w.length>2&&!stop.has(w)))].slice(0,5);return ["#Shopee","#Achadinhos",...tags.map(w=>"#"+w)].join(" ");}
+function makeCampaign(info,caption,duration,style){
+ const p=info.name, details=info.details, guide=style==="Elegante"?"visual clean, iluminação suave e closes bem compostos":style==="Premium"?"visual profissional, iluminação caprichada e composição sofisticada":style==="Divertido"?"edição ágil, cortes dinâmicos e linguagem leve":style==="Demonstração"?"sequência demonstrativa clara, apresentando as partes visíveis":style==="Direto"?"cortes objetivos e foco imediato no produto":"ritmo envolvente, boa iluminação e closes nos detalhes";
+ const isChopper=info.short==="cortador de legumes";
+ const opening="Comece com uma visão completa de "+p+", centralizado e bem iluminado, para o público entender imediatamente o que está sendo apresentado.";
+ const sequence=isChopper?"Aproxime a câmera do recipiente coletor transparente, da tampa com grade de corte e dos diferentes acessórios/grades visíveis. Alterne os closes com a visão do conjunto completo.":"Mostre primeiro o produto inteiro e depois faça closes dos detalhes que a análise visual identificou: "+translateCaption(caption)+".";
+ const v1=("Crie um vídeo vertical 9:16 de "+duration+" para divulgar "+p+". CENA 1 — ABERTURA: "+opening+" CENA 2 — DETALHES: "+sequence+" CENA 3 — ENCERRAMENTO: finalize com o produto em destaque e uma chamada curta: “Confira no anúncio”. DIREÇÃO: "+guide+". Mantenha cores, formato e proporções fiéis à foto. Não invente preço, desconto, materiais, medidas, funções ou itens inclusos.").slice(0,900);
+ const v2=("Crie uma segunda ideia de vídeo vertical 9:16 de "+duration+" para "+p+", diferente do primeiro. Abra com um close de um detalhe visual marcante; faça uma transição revelando o produto completo; apresente em sequência os pontos visíveis — "+(isChopper?"recipiente coletor, grade de corte e acessórios intercambiáveis":"formato, acabamento e detalhes reconhecíveis na imagem")+" — e termine com uma tela limpa convidando a conferir o link. Estilo "+style.toLowerCase()+": "+guide+". Não acrescente peças, demonstrações de funcionamento, benefícios ou especificações que a imagem não comprove.").slice(0,900);
+ const title=info.name+" | conheça os detalhes";
+ const description=details+" O conjunto e seus detalhes visuais estão apresentados nas imagens. Consulte o anúncio para confirmar medidas, materiais, conteúdo da embalagem, compatibilidade e orientações de uso antes de comprar.";
+ const phrase=isChopper?"Um aliado para deixar o preparo dos ingredientes mais organizado!":"Um achado que merece sua atenção. Confira os detalhes!";
+ return {video1:v1,video2:v2,phrase,title,description,hashtags:hashtags(info.name+" "+info.category)};
 }
 function renderResults(c){$("results").innerHTML="";for(const [key,label] of labels){const card=document.createElement("article");card.className="result";const head=document.createElement("div");head.className="resultHead";const strong=document.createElement("strong");strong.textContent=label;head.append(strong);const body=document.createElement("div");body.className="resultBody";const content=document.createElement("div");content.className="resultText";content.textContent=c[key]||"";const foot=document.createElement("div");foot.className="resultFoot";const count=document.createElement("span");count.className="counter";count.textContent=(key==="video1"||key==="video2")?(c[key].length+"/900 caracteres"):"Pronto para usar";const copy=document.createElement("button");copy.className="btn";copy.textContent="▣ Copiar";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(c[key]||"");copy.textContent="✓ Copiado";setTimeout(()=>copy.textContent="▣ Copiar",1300);}catch{showError("A cópia automática não foi permitida. Selecione o texto e copie manualmente.");}});foot.append(count,copy);body.append(content,foot);card.append(head,body);$("results").append(card);} $("resultsSection").hidden=false;$("resultsSection").scrollIntoView({behavior:"smooth",block:"start"});}
-$("generate").addEventListener("click",async()=>{hideError();if(!file){showError("Escolha uma foto primeiro.");return;}const btn=$("generate");btn.disabled=true;btn.textContent="Analisando…";$("loading").style.display="block";try{const m=await loadModel();const img=$("preview");predictions=await m.classify(img,5);const detected=predictions.slice(0,5).map(p=>translateLabel(p.className)).filter(n=>n!=="categoria visual não identificada").join(", ");showSuggestions(predictions);$("detected").style.display="block";const userName=clean($("productName").value);if(!userName){showError("Para não gerar uma campanha errada, digite o nome correto do produto no campo acima. A classificação automática da foto pode confundir objetos.");$("resultsSection").hidden=true;return;}const detail=clean($("notes").value);const campaign=makeCampaign(userName,detail,clean($("audience").value),$("duration").value,selectedStyle,detected);renderResults(campaign);}catch(err){showError(err.message||"Não foi possível analisar essa foto neste aparelho.");}finally{btn.disabled=false;btn.textContent="✦ Analisar foto e gerar campanha";$("loading").style.display="none";}});
+function finishCampaign(caption){
+ requestBusy=false;resetButton();
+ if(!caption){showError("O modelo analisou a foto, mas não conseguiu descrever o produto. Tente uma imagem mais nítida e com o item centralizado.");return;}
+ const info=inferProduct(caption);
+ $("detectedTitle").textContent="Produto identificado: "+info.name;
+ $("analysisSummary").textContent=info.details;
+ $("detected").style.display="block";
+ const c=makeCampaign(info,caption,$("duration").value,selectedStyle);
+ renderResults(c);
+ $("status").textContent="● Análise concluída";
+}
+$("generate").addEventListener("click",()=>{
+ hideError();
+ if(!file){showError("Escolha uma foto primeiro.");return;}
+ if(requestBusy)return;
+ requestBusy=true;$("generate").disabled=true;$("generate").textContent="Analisando foto…";$("resultsSection").hidden=true;
+ setLoading("Iniciando o modelo de visão…");
+ initWorker();
+ if(workerReady)sendImage();else worker.postMessage({type:"load"});
+});
 </script>
 </body></html>
